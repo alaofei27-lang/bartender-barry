@@ -95,7 +95,7 @@ spoken-number parsing, and graceful endings matter more than clever lines.
   familiar number without saying your name; say your name and he recalls
   your story and affection; (3) say "forget me" to erase your profile,
   then call a third time and you're a stranger again.
-- Code: [public repo URL]
+- Code: https://github.com/alaofei27-lang/bartender-barry
 - Video: [YouTube URL, <3 min]
 
 ## Built with
