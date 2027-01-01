@@ -47,7 +47,7 @@ the promo/judging timeline guards.
 - `src/memory.js` — persistent caller profiles (hashed numbers, atomic writes)
 - `src/llm.js` — optional LLM rephrasing with timeout fallback
 - `src/server.js` — HTTP + Conversation Relay websocket
-- `test/` — NPC unit, Conversation Relay WS end-to-end, voice-UX/signature/fuse/LLM-guardrail/hardening/doc-consistency tests (103)
+- `test/` — NPC unit, Conversation Relay WS end-to-end, voice-UX/signature/fuse/LLM-guardrail/hardening/doc-consistency tests (107)
 - `DEPLOY.md` / `DEMO_SCRIPT.md` / `SUBMISSION.md` — runbook, video script, Devpost draft
 
 MIT License.

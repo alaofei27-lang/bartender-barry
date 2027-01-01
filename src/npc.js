@@ -190,7 +190,14 @@ const intentState = (low, trigger, negated) => {
 // password" never erase the profile, and questions/reporting ("how do I
 // delete my profile?", 他说删除我的资料) are not requests. "Don't remember
 // me" / 别记住我 are deletion requests phrased as negations, handled below.
-const FORGET_TRIGGER = /\bforget me\b|\b(delete|erase|remove|wipe|clear|forget)\s+(all\s+)?(my|the)\s+(profile|data|records?|account|information|info|details|history)\b|\b(delete|erase|wipe)\s+everything\s+(you have\s+)?(on|about)\s+me\b|\bstop remembering me\b|忘掉我|忘记我|(删除|删掉|清除|清掉|抹掉|移除|注销)(我的)?(所有|全部)?(记录|档案|资料|数据|信息|个人信息|账号|账户)|把我的(记录|档案|资料|数据|信息)(删掉|删除|清除|清掉|抹掉)/;
+// Natural deletion phrasings (Doubao + Qwen critique, 2027-01-01): "forget
+// about me" / "erase my memories" / "please delete me" were ignored while
+// the profile kept saving — the worst failure for a privacy command. The
+// verb forms are imperative/base only, so past-tense narration ("I forgot
+// my name") never matches; "delete me" carries a lookahead so group-chat/
+// list/team removal is not profile erasure; "your book" is Barry's own
+// established record, so "remove me from your book" is a deletion request.
+const FORGET_TRIGGER = /\bforget (about )?me\b|\b(delete|erase|remove|wipe|clear|forget)\s+(all\s+)?(my|the)\s+(profile|data|records?|account|information|info|details|history|memory|memories|name|story|stories)\b|\b(delete|erase|wipe|forget)\s+everything\s+(you have\s+)?(on|about)\s+me\b|\b(delete|erase|remove)\s+me\b(?!\s+from\s+(the|that|this)\s+(group|chat|list|team|game|party)\b)|\b(remove|delete|erase)\s+me\s+from\s+your\s+(book|records?|list)\b|\bstop remembering me\b|忘掉我|忘记我|(删除|删掉|清除|清掉|抹掉|移除|注销)(我的)?(所有|全部)?(记录|档案|资料|数据|信息|个人信息|账号|账户|记忆|名字|故事)|把我的(记录|档案|资料|数据|信息|记忆)(删掉|删除|清除|清掉|抹掉)|把我(删掉|删除|移除)|删掉我|删除我/;
 // Reported speech is not a request: "my ex told me to forget me and slammed
 // the door" deleted the caller's profile (GPT + Doubao critique, 2026-12-30:
 // quoted imperatives too — "she told me 'forget me' and left"). Clause scope
@@ -202,7 +209,12 @@ const GOODBYE_NEGATED = /\b(don't|do not|never|won't|will not|no need to|not|sai
 // "pass" skips only bare or "pass on this quest" — "pass me the water" is
 // handing something over, not skipping (it used to cost -2 and advance).
 // 下一个 skips only bare or 下一个任务 — 下一个故事/下一个人 is narrative.
-const SKIP_TRIGGER = /\b(skip|skipping|next quest)\b|跳过|换一个|换个任务|下一个(?:任务)?(?=$|[，。！？\s吧啦])|^\s*next(\s+please)?\s*$|\bpass on (this|that|the) (quest|round|turn)\b|\bpass\b(?!\s+(me|us|the|a|an|that|this|it|him|her|them|on)\b)/;
+// Natural skip phrasings (2027-01-01 probe): "next one please" / "another
+// quest" / "different quest" / "let's move on" were ignored. Anchored or
+// quest-named forms only — "the next one is hard" (narration) and bare
+// "move on" mid-sentence do not fire; the story guard still captures
+// long narration unless the turn is command-shaped (see below).
+const SKIP_TRIGGER = /\b(skip|skipping|next quest)\b|跳过|换一个|换个任务|下一个(?:任务)?(?=$|[，。！？\s吧啦])|^\s*next(\s+please)?\s*$|^\s*(please\s+)?next (one|round)(\s+please)?\s*$|\b(another|a different|different) (quest|round|one)\b|^\s*(let'?s|please)\s+move on(\s+please)?\s*$|\bpass on (this|that|the) (quest|round|turn)\b|\bpass\b(?!\s+(me|us|the|a|an|that|this|it|him|her|them|on)\b)/;
 const SKIP_NEGATED = /\b(don't|do not|never|won't|will not|not|ain't|no)\b|别|不要|不会|没想|不/;
 // Natural completion phrasings: "I did it" / "task complete" / 做完了 /
 // 搞定了 / 我敬完了 used to be ignored and the quest never advanced. The
@@ -383,6 +395,7 @@ export class NpcSession {
     // Forget-me stays first for privacy (reported speech guarded above).
     const commandShaped =
       /\b(skip|pass on)\s+(this|that|it|the\s+(quest|round|story|turn))\b/.test(low)
+      || (/^\s*(please\s+)?(next (one|round)|another (quest|round|one)|a different (quest|round|one)|let'?s move on)\b/.test(low) && s.length <= 30)
       || /^(please\s+)?(skip|pass|next quest|done|finished|i did it|task complete)\b/.test(low) && s.length <= 30
       || /^(goodbye|bye|hang up|good night|see you|i have to go|gotta go)\b/.test(low)
         && (s.length <= 45 || /\b(thanks|thank you|tonight|have to go|got to go|see you)\b/.test(low))

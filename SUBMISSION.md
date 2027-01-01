@@ -54,7 +54,7 @@ phone call, and the joke lands because he genuinely remembers you next time.
   three misses before Barry reveals the number, so counting 1–5 cannot
   brute-force a win.
 - Zero npm dependencies (Node ≥18 stdlib, including a minimal RFC6455
-  WebSocket implementation). 103 automated tests, including a full simulated
+  WebSocket implementation). 107 automated tests, including a full simulated
   Conversation Relay call and reconnect-memory test.
 
 ## Challenges we ran into
